@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Controle Financeiro</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+/* ================= BASE ================= */
+
+body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background:#0a0f1c;
+    color:white;
+}
+
+/* ================= LOGIN ================= */
+
+.login{
+    height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:linear-gradient(120deg,#0a0f1c,#111827,#0a0f1c);
+    background-size:300% 300%;
+    animation:bgMove 8s ease infinite;
+    transition:0.5s ease;
+}
+
+@keyframes bgMove{
+    0%{background-position:0% 50%;}
+    50%{background-position:100% 50%;}
+    100%{background-position:0% 50%;}
+}
+
+.login-box{
+    width:300px;
+    background:#111827;
+    padding:25px;
+    border-radius:20px;
+    text-align:center;
+    box-shadow:0 20px 50px rgba(0,0,0,0.6);
+    animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+    0%{transform:translateY(0px);}
+    50%{transform:translateY(-10px);}
+    100%{transform:translateY(0px);}
+}
+
+.logo{
+    width:70px;
+    height:70px;
+    margin:auto;
+    border-radius:18px;
+    background:linear-gradient(135deg,#22c55e,#3b82f6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:30px;
+    margin-bottom:10px;
+    animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+    0%{transform:scale(1);}
+    50%{transform:scale(1.08);}
+    100%{transform:scale(1);}
+}
+
+.login input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    background:#0f172a;
+    color:white;
+}
+
+.login button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:12px;
+    background:#22c55e;
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+/* ================= APP ================= */
+
+.app{
+    display:none;
+    opacity:0;
+    transform:scale(1.05);
+    transition:all 0.6s ease;
+}
+
+.app.show{
+    opacity:1;
+    transform:scale(1);
+}
+
+header{
+    padding:18px;
+    background:#111827;
+    text-align:center;
+    font-weight:700;
+    border-bottom:1px solid #1f2937;
+}
+
+.container{
+    display:grid;
+    grid-template-columns:320px 1fr;
+    gap:20px;
+    padding:20px;
+}
+
+/* CARDS */
+.card{
+    background:#111827;
+    padding:18px;
+    border-radius:16px;
+    border:1px solid #1f2937;
+}
+
+/* INPUTS */
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-bottom:10px;
+    border:none;
+    border-radius:10px;
+    background:#0f172a;
+    color:white;
+}
+
+/* BUTTONS */
+button{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    font-weight:600;
+    cursor:pointer;
+    margin-top:5px;
+}
+
+.add{background:#22c55e;color:white;}
+.whats{background:#16a34a;color:white;}
+.pdf{background:#f59e0b;color:white;}
+
+/* ITEM */
+.item{
+    background:#0f172a;
+    padding:12px;
+    border-radius:12px;
+    margin-top:10px;
+    border:1px solid #1f2937;
+}
+
+.pago{
+    opacity:0.5;
+    text-decoration:line-through;
+}
+
+/* STATS */
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.box{
+    background:#0f172a;
+    padding:10px;
+    border-radius:12px;
+    text-align:center;
+    border:1px solid #1f2937;
+}
+
+/* MOBILE */
+@media(max-width:800px){
+    .container{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr;}
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN SOUND -->
+<audio id="loginSound" src="https://www.soundjay.com/buttons/sounds/button-16.mp3"></audio>
+
+<!-- LOGIN -->
+<div class="login" id="login">
+
+<div class="login-box">
+
+    <div class="logo">💰</div>
+
+    <h3>Controle Financeiro</h3>
+
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="entrar()">Entrar</button>
+
+</div>
+
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+<header>💳 Controle Financeiro</header>
+
+<div class="container">
+
+<!-- FORM -->
+<div class="card">
+
+<h3>Nova dívida</h3>
+
+<input id="desc" placeholder="Descrição">
+<input id="valor" type="number" placeholder="Valor">
+<input id="data" type="date">
+<textarea id="obs" placeholder="Observação"></textarea>
+
+<button class="add" onclick="add()">Adicionar</button>
+<button class="whats" onclick="whats()">WhatsApp</button>
+<button class="pdf" onclick="pdf()">PDF</button>
+
+</div>
+
+<!-- DASH -->
+<div>
+
+<div class="stats">
+<div class="box">Total<br><b id="total">0</b></div>
+<div class="box">Em aberto<br><b id="aberto">0</b></div>
+<div class="box">Pagas<br><b id="pagas">0</b></div>
+</div>
+
+<div class="card">
+<h3>Histórico</h3>
+<div id="lista"></div>
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let dados = JSON.parse(localStorage.getItem("fin")) || [];
+
+/* LOGIN COM SOM + TRANSIÇÃO */
+function entrar(){
+
+    if(document.getElementById("senha").value == "1404"){
+
+        document.getElementById("loginSound").play();
+
+        login.style.opacity = "0";
+        login.style.transform = "scale(0.95)";
+        login.style.transition = "0.5s";
+
+        setTimeout(()=>{
+
+            login.style.display="none";
+            app.style.display="block";
+
+            setTimeout(()=>{
+                app.classList.add("show");
+            },50);
+
+            render();
+
+        },500);
+
+    }else{
+        alert("Senha incorreta");
+    }
+}
+
+/* SAVE */
+function salvar(){
+    localStorage.setItem("fin", JSON.stringify(dados));
+}
+
+/* ADD */
+function add(){
+
+    let d = desc.value;
+    let v = parseFloat(valor.value);
+    let data = document.getElementById("data").value;
+    let obs = document.getElementById("obs").value;
+
+    if(!d || !v || !data){
+        alert("Preencha tudo");
+        return;
+    }
+
+    dados.push({d,v,data,obs,pago:false});
+    salvar();
+    render();
+}
+
+/* RENDER */
+function render(){
+
+    let lista=document.getElementById("lista");
+
+    let total=0, aberto=0, pagos=0;
+
+    lista.innerHTML="";
+
+    dados.forEach((x,i)=>{
+
+        total += x.v;
+
+        if(x.pago) pagos += x.v;
+        else aberto += x.v;
+
+        lista.innerHTML += `
+        <div class="item ${x.pago?'pago':''}">
+            <b>${x.d}</b><br>
+            💰 R$ ${x.v.toFixed(2)}<br>
+            📅 Vencimento: ${x.data}<br>
+            📝 ${x.obs||""}
+
+            <button onclick="toggle(${i})">✔</button>
+            <button onclick="del(${i})">🗑</button>
+        </div>`;
+    });
+
+    totalEl.innerText="R$ "+total.toFixed(2);
+    abertoEl.innerText="R$ "+aberto.toFixed(2);
+    pagasEl.innerText="R$ "+pagos.toFixed(2);
+}
+
+/* TOGGLE */
+function toggle(i){
+    dados[i].pago=!dados[i].pago;
+    salvar();
+    render();
+}
+
+/* DELETE */
+function del(i){
+    dados.splice(i,1);
+    salvar();
+    render();
+}
+
+/* WHATSAPP */
+function whats(){
+
+    let msg="💰 CONTROLE FINANCEIRO\n\n";
+    let total=0;
+
+    dados.forEach(x=>{
+        if(!x.pago){
+            msg+=`${x.d} - R$ ${x.v} - ${x.data}\n`;
+            total+=x.v;
+        }
+    });
+
+    msg+="\nTOTAL: R$ "+total;
+
+    window.open("https://wa.me/5561981516639?text="+encodeURIComponent(msg));
+}
+
+/* PDF */
+function pdf(){
+
+    const { jsPDF } = window.jspdf;
+    const doc=new jsPDF();
+
+    let y=10;
+
+    doc.text("RELATÓRIO FINANCEIRO",10,y);
+    y+=10;
+
+    let total=0;
+
+    dados.forEach(x=>{
+
+        doc.text("──────────────",10,y);
+        y+=6;
+
+        doc.text(`Descrição: ${x.d}`,10,y);
+        y+=6;
+
+        doc.text(`Valor: R$ ${x.v.toFixed(2)}`,10,y);
+        y+=6;
+
+        doc.text(`Vencimento: ${x.data}`,10,y);
+        y+=6;
+
+        doc.text(`Status: ${x.pago?"PAGO":"ABERTO"}`,10,y);
+        y+=8;
+
+        total+=x.v;
+
+        if(y>270){
+            doc.addPage();
+            y=10;
+        }
+
+    });
+
+    doc.text("TOTAL GERAL: R$ "+total.toFixed(2),10,y);
+
+    doc.save("financeiro.pdf");
+}
+
+</script>
+
+</body>
+</html>
